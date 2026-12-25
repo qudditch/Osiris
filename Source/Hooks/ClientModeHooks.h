@@ -26,7 +26,10 @@ public:
     {
         const auto vmt = clientModeInstanceVmtPointer();
         if (vmt && hook().install(hookContext.hooks().clientVmtLengthCalculator, *vmt)) {
-            hookContext.hooks().originalGetViewmodelFov = hook().hook(WIN64_LINUX(28, 29), &ClientModeHook_getViewmodelFov);
+            if (const auto original = static_cast<cs2::ClientModeCSNormal::GetViewmodelFov*>(hook().hook(WIN64_LINUX(28, 29), &ClientModeHook_getViewmodelFov)))
+                hookContext.hooks().originalGetViewmodelFov = original;
+            else
+                hook().uninstall(*vmt);
         }
     }
 

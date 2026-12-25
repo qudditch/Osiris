@@ -35,7 +35,10 @@ public:
     void install() noexcept
     {
         if (viewRender && *viewRender && hook.install(vmtLengthCalculator, *reinterpret_cast<std::uintptr_t**>(*viewRender))) {
-            originalOnRenderStart = hook.hook(4, &ViewRenderHook_onRenderStart);
+            if (const auto original = static_cast<cs2::CViewRender::OnRenderStart*>(hook.hook(4, &ViewRenderHook_onRenderStart)))
+                originalOnRenderStart = original;
+            else
+                hook.uninstall(*reinterpret_cast<std::uintptr_t**>(*viewRender));
         }
     }
 

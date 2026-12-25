@@ -10,11 +10,20 @@
 
 class VmtCopy {
 public:
+    static constexpr std::size_t minimumLength{ 64 };
+
     VmtCopy(std::uintptr_t* vmt, VmtLength length) noexcept
         : originalVmt{ vmt }
-        , replacementVmtWithTypeInfo{ mem::makeUniqueForOverwrite<std::uintptr_t[]>(static_cast<std::size_t>(length) + platform::lengthOfTypeInfoPrecedingVmt) }
+        , replacementVmtWithTypeInfo{ mem::makeUniqueForOverwrite<std::uintptr_t[]>(lengthWithMinimum(static_cast<std::size_t>(length)) + platform::lengthOfTypeInfoPrecedingVmt) }
     {
         copyOriginalVmt();
+    }
+
+    [[nodiscard]] std::size_t capacity() const noexcept
+    {
+        if (replacementVmtWithTypeInfo)
+            return lengthWithTypeInfo() - platform::lengthOfTypeInfoPrecedingVmt;
+        return 0;
     }
 
     [[nodiscard]] std::uintptr_t* getReplacementVmt() const noexcept
@@ -30,6 +39,11 @@ public:
     }
 
 private:
+    [[nodiscard]] static std::size_t lengthWithMinimum(std::size_t length) noexcept
+    {
+        return (std::max)(length, minimumLength);
+    }
+
     void copyOriginalVmt() const noexcept
     {
         if (replacementVmtWithTypeInfo) [[likely]]

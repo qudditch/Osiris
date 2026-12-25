@@ -40,6 +40,8 @@ public:
     [[nodiscard]] GenericFunctionPointer hook(std::size_t index, GenericFunctionPointer replacementFunction) const noexcept
     {
         assert(wasEverInstalled());
+        if (!vmtCopy.has_value() || index >= vmtCopy->capacity())
+            return GenericFunctionPointer{ static_cast<void(*)()>(nullptr) };
         if (const auto replacementVmt = vmtCopy->getReplacementVmt())
             replacementVmt[index] = std::uintptr_t(static_cast<void(*)()>(replacementFunction));
         return reinterpret_cast<void(*)()>(vmtCopy->getOriginalVmt()[index]);
